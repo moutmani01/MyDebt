@@ -3,8 +3,8 @@
 // refreshed in the background) + an explicit "check-update" message the page
 // sends periodically, which re-fetches the shell and notifies open tabs when
 // the deployed code actually changed so they can offer a one-tap reload.
-const CACHE = 'tabs-v9';
-const SHELL = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest', './icons/icon.svg'];
+const CACHE = 'tabs-v10';
+const SHELL = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest', './icons/icon.svg', './vendor/supabase-js-2.120.1.js'];
 const FRESH_CHECK = ['./app.js', './index.html', './styles.css'];
 
 self.addEventListener('install', e => {

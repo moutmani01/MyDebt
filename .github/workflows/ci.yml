@@ -39,3 +39,16 @@ jobs:
 
       - name: supabase-config.example.js is present
         run: test -f public/supabase-config.example.js
+
+      - name: No third-party scripts at runtime (self-host and pin them in public/vendor/)
+        run: |
+          if grep -rnE "(import|from)\s*\(?\s*['\"]https?://|<script[^>]+src=['\"]https?://" public/ --include=*.js --include=*.html; then
+            echo "::error::Remote script import found — vendor it with a pinned version instead (see npm run vendor)."
+            exit 1
+          fi
+
+      - name: Vendored supabase-js matches the pinned npm package
+        run: npm run vendor && git diff --exit-code public/vendor/
+
+      - name: Security headers file is present
+        run: grep -q "Content-Security-Policy" public/_headers
