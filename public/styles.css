@@ -7,7 +7,9 @@
 .ghost-btn{display:flex;align-items:center;gap:6px;background:var(--wash);color:var(--muted);border-radius:999px;padding:9px 13px;font-size:13px;font-weight:650}
 .topbar{padding:16px 0 18px}
 .list-title{margin-top:18px}
-.filter{flex-wrap:nowrap;justify-content:space-between}.pills{display:flex;gap:6px}.pill{white-space:nowrap}.sort{margin-left:0;max-width:150px}
+/* Type pills on the first row; Hide settled + sort on the second, so nothing overflows a 320px phone or the PC list pane. */
+.filter{flex-direction:column;align-items:stretch;gap:9px}.pills{display:flex;flex-wrap:wrap;gap:6px}.pill{white-space:nowrap}.filter-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.sort{margin-left:auto;min-width:0;max-width:60%;text-overflow:ellipsis}
+.forgot-link{margin:10px 0 0}.error.ok-msg{color:var(--green)}.auth-switch{margin:15px 0 0}
 .row{border-radius:0;transition:background .12s}.row:hover{background:#f7faf9}.row.active{background:#e9f4f0}
 .avatar.av-out{background:var(--out-soft);color:var(--out)}.avatar.av-in{background:var(--in-soft);color:var(--in)}
 .amt-out{color:var(--out)}.amt-in{color:var(--in)}
