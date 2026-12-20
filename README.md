@@ -74,6 +74,9 @@ amount is labelled with the **currency you choose when you create your account**
 
 - Email/password accounts (Supabase Auth), with a [currency](#currency) chosen at
   sign-up.
+- **Continue with Google / Apple** (Supabase OAuth, PKCE flow). Each button only
+  appears once that provider is switched on in Supabase — see
+  [Sign in with Google and Apple](#sign-in-with-google-and-apple).
 - Contacts, tagged **person** or **company**, with optional phone, email, notes.
 - Add / edit / delete transactions (debit or credit, dated, with a note).
 - Delete a contact — their transactions are removed with them.
@@ -110,6 +113,8 @@ most-traded ones:
 - **There is no in-app switch yet.** Changing it means
   `supabase.auth.updateUser({ data: { currency: 'XYZ' } })` or editing the user in
   the Supabase dashboard.
+- **Google / Apple sign-ups** pick it on a one-time "Pick your currency" screen
+  right after their first sign-in (the provider doesn't know it).
 - **Fallback is `MAD`.** Any account without the field set — including every
   account created before this feature, such as `mahfoudoutmani0@gmail.com` — shows
   amounts in MAD.
@@ -170,6 +175,51 @@ Anything outside `public/` is never served.
 
 No profile table is needed for [currency](#currency) — the sign-up form writes it
 to the user's `user_metadata`.
+
+### Sign in with Google and Apple
+
+The app asks Supabase (`GET /auth/v1/settings`) which providers are enabled and
+shows a button for each of Google and Apple that is on. Nothing to change in the
+code or the CSP: the sign-in is a full-page redirect to Supabase and back with a
+one-time `?code=` (PKCE), which supabase-js exchanges and removes from the URL.
+
+Callback URL for both providers (copy it from the provider's page in Supabase):
+`https://<project-ref>.supabase.co/auth/v1/callback`.
+
+Make sure step 5 above is done: the app sends people back to the page they
+started from, and Supabase refuses any address not on the **Redirect URLs** list.
+For Workers preview builds, also add `https://*-mydebt.<subdomain>.workers.dev/**`.
+
+**Google** (free)
+
+1. [Google Cloud console](https://console.cloud.google.com/) → **Google Auth
+   Platform** → set up the consent screen (app name "Tabs", your support email,
+   scopes `openid`, `email`, `profile` only — no sensitive scopes, so no review).
+2. **Clients → Create client → Web application**.
+   - Authorized JavaScript origins: your app URL.
+   - Authorized redirect URIs: the Supabase callback URL above.
+3. Supabase → **Authentication → Providers → Google**: enable, paste the client ID
+   and secret, save. Publish the consent screen to "In production" so it is not
+   limited to test users.
+
+**Apple** (needs a paid Apple Developer Program membership)
+
+1. [Apple Developer](https://developer.apple.com/account/resources/) →
+   **Identifiers**: an App ID with *Sign in with Apple* enabled, then a
+   **Services ID** (e.g. `com.example.tabs.web`) with *Sign in with Apple*
+   configured: domain = `<project-ref>.supabase.co`, return URL = the callback
+   URL above.
+2. **Keys**: create a key with *Sign in with Apple*, download the `.p8` (only
+   once), note the Key ID and your Team ID.
+3. Supabase → **Authentication → Providers → Apple**: enable, Client IDs = the
+   Services ID, and generate the secret key from the `.p8` with the tool linked
+   on that page.
+4. **The Apple secret expires after at most 6 months.** Set a calendar reminder
+   to regenerate it, or Apple sign-in stops working (`invalid_client`).
+
+Users who hide their email with Apple get a `@privaterelay.appleid.com` address.
+Supabase links a Google/Apple login to an existing email/password account when
+the verified emails match, so the same person keeps the same data.
 
 ---
 

@@ -3,7 +3,7 @@
 // refreshed in the background) + an explicit "check-update" message the page
 // sends periodically, which re-fetches the shell and notifies open tabs when
 // the deployed code actually changed so they can offer a one-tap reload.
-const CACHE = 'tabs-v11';
+const CACHE = 'tabs-v12';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest', './icons/icon.svg', './vendor/supabase-js-2.120.1.js'];
 const FRESH_CHECK = ['./app.js', './index.html', './styles.css'];
 
@@ -20,7 +20,10 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 
 self.addEventListener('fetch', e => {
   const { request } = e;
-  if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== location.origin) return;
+  // One-time URLs (?code=… from Google/Apple sign-in, ?error=…) go straight to the network and are never cached.
+  if (url.search) return;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const cached = await cache.match(request);
