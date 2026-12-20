@@ -32,3 +32,17 @@ window to fix before any public disclosure.
   in the repository.
 - User-supplied text is HTML-escaped before it reaches the DOM; a bypass of that
   (`escape()` in `app.js`, or the PDF export) is in scope.
+- **Hardening in place (2026-12-20)** — keep these when you change the app:
+  - `supabase-js` is self-hosted and pinned in `public/vendor/` (built by
+    `npm run vendor` from the exact version in `package.json`). Never import
+    scripts from a CDN; CI fails if a remote import appears.
+  - `public/_headers` sets a strict Content-Security-Policy (`script-src 'self'`,
+    no inline scripts, `connect-src` limited to the Supabase project) and blocks
+    framing. If you add a new backend host, add it to `connect-src`. If you add
+    inline `<script>`, it will be blocked: put the code in a `.js` file.
+  - The database enforces ownership on both tables: RLS, plus a composite FK so a
+    transaction can only reference its owner's contact, plus no privileges for
+    the `anon` role, plus length limits. See
+    `supabase/migrations/20261220_security_hardening.sql`.
+  - CSV export prefixes cells starting with `= + - @` with `'` to stop
+    spreadsheet formula injection.

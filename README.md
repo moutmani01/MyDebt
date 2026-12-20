@@ -120,11 +120,16 @@ public/                 ← the entire deployed site
   sw.js                 ← service worker (network-first, versioned cache)
   manifest.webmanifest
   supabase-config.js    ← your project URL + anon key
+  _headers              ← security headers (CSP etc.) applied by Cloudflare
+  vendor/               ← self-hosted, pinned supabase-js (built by `npm run vendor`)
   icons/icon.svg
+scripts/
+  supabase-entry.js     ← entry point for the vendored supabase-js bundle
 supabase/
-  schema.sql            ← run once in the Supabase SQL editor
+  schema.sql            ← run once in the Supabase SQL editor (new installs)
+  migrations/           ← changes to apply to an existing database, in date order
 wrangler.jsonc          ← Cloudflare Worker config (name + assets dir)
-package.json            ← only dev dependency is wrangler
+package.json            ← dev dependencies: wrangler, esbuild, supabase-js (pinned)
 ```
 
 Anything outside `public/` is never served.
@@ -138,6 +143,9 @@ Anything outside `public/` is never served.
    This creates the `contacts` and `transactions` tables, their indexes, and the
    row-level-security policies. **The app is not safe to expose until this has
    run** — RLS is what isolates each user's data.
+   Already have a database from before 2026-12-20? Run the files in
+   [`supabase/migrations/`](supabase/migrations/) instead (each one explains its
+   pre-checks and rollback).
 3. In **Project Settings → API**, copy the **Project URL** and the
    **anon / publishable** key (never the `service_role` key).
 4. Put them in [`public/supabase-config.js`](public/supabase-config.js):
@@ -364,7 +372,7 @@ contacts(
 transactions(
   id uuid pk,
   user_id uuid  → auth.users, default auth.uid(),
-  contact_id uuid → contacts on delete cascade,
+  contact_id uuid → contacts(id, user_id) on delete cascade  -- same owner only,
   type text check (type in ('debit','credit')),
   amount numeric(12,2) check (amount > 0),
   date date default current_date,
@@ -376,6 +384,10 @@ transactions(
 - Deleting a contact cascades to their transactions.
 - Both tables have `enable row level security` with a single policy: a row is
   visible and writable only when `auth.uid() = user_id`.
+- `(contact_id, user_id)` is a composite foreign key to `contacts(id, user_id)`,
+  so a transaction can never point at another user's contact.
+- The `anon` role has no privileges on either table; text columns have length
+  limits (name 200, phone 50, email 320, notes 2000, note 500).
 - Balances are derived on the client; there is no stored balance to keep in sync.
 
 ---
@@ -387,6 +399,18 @@ transactions(
   is enabled. Never commit the `service_role` key.
 - Text rendered into the DOM is HTML-escaped (`escape()` in `app.js`). The
   generated PDF escapes contact names and notes too.
+- **No third-party scripts at runtime.** `supabase-js` is bundled from the exact
+  npm version in `package.json` into `public/vendor/` (`npm run vendor`) and
+  served from the app's own origin. To upgrade: bump the version in
+  `package.json`, `npm install`, `npm run vendor`, update the import path in
+  `app.js` and the file name in `sw.js`/`npm run check`, delete the old file.
+  CI fails if a remote import appears or the vendored file does not match.
+- **Security headers** come from [`public/_headers`](public/_headers): a strict
+  Content-Security-Policy (only own scripts, no inline `<script>`, network calls
+  only to the Supabase project), no framing, `nosniff`, HSTS. Forking? Change
+  the Supabase host in `connect-src`, or sign-in will be blocked.
+- CSV export neutralises spreadsheet formulas (cells starting with
+  `= + - @` get a leading `'`).
 - This repository is public. Keep secrets (service-role keys, Cloudflare API
   tokens) out of it — use Cloudflare's build environment variables or your local
   `wrangler` login instead.
