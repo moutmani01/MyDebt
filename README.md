@@ -73,13 +73,18 @@ amount is labelled with the **currency you choose when you create your account**
 ## Features
 
 - Email/password accounts (Supabase Auth), with a [currency](#currency) chosen at
-  sign-up.
+  sign-up, and a **Forgot password?** link: Supabase emails a reset link, and
+  opening it shows a "Choose a new password" screen.
 - Contacts, tagged **person** or **company**, with optional phone, email, notes.
 - Add / edit / delete transactions (debit or credit, dated, with a note).
 - Delete a contact — their transactions are removed with them.
 - Home screen: net balance, total owed to you, total you owe, recent activity.
-- Search, filter (people / companies), and sort contacts by name or balance —
-  the sort choice is remembered on the device.
+- Search, filter (people / companies), **Hide settled** (contacts at exactly
+  0.00), and sort contacts by name or balance — sort and Hide settled are
+  remembered on the device.
+- Balances are summed in integer cents, so 0.10 + 0.20 − 0.30 is exactly
+  "Settled up", and data loads in pages of 1,000 rows, so accounts past
+  Supabase's 1,000-row response cap load completely.
 - Responsive layout: bottom navigation on phones; on screens 900px and wider, a
   sidebar with the contact list and the selected contact side by side.
 - Save buttons show progress and lock until the server answers, so a double tap
@@ -165,8 +170,10 @@ Anything outside `public/` is never served.
    - **Site URL** → your deployed URL (e.g. `https://mydebt.<subdomain>.workers.dev`)
    - **Redirect URLs** → add `https://mydebt.<subdomain>.workers.dev/**`
 
-   Without this, the confirmation link in sign-up emails points at the wrong
-   place. Plain email/password sign-in works without it.
+   Without this, the confirmation link in sign-up emails and the link in
+   password-reset emails point at the wrong place (or are refused). Plain
+   email/password sign-in works without it. The reset email uses Supabase's
+   **Reset Password** template (Authentication → Emails); the default works.
 
 No profile table is needed for [currency](#currency) — the sign-up form writes it
 to the user's `user_metadata`.
@@ -433,7 +440,8 @@ Current limitations:
 - CSV export covers transactions only: contacts with no transactions, and a
   contact's type, phone, email and notes, are not in the file.
 - No de-duplication on import.
-- No "mark as settled" / archiving; settled contacts stay in the list.
+- No archiving; settled contacts can be hidden with **Hide settled**, but stay
+  in the data.
 - Sign-up requires email confirmation as configured in Supabase.
 
 Possible next steps:
