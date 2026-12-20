@@ -55,6 +55,9 @@ it is never stored on the contact.
 | **debit**  | balance goes **up**   | they owe you more (you lent, you invoiced) |
 | **credit** | balance goes **down** | they paid you back, or you now owe them |
 
+In the **Add transaction** form these are labelled **↑ I paid** (debit, orange)
+and **↓ I got paid** (credit, green).
+
 - **Positive balance** → *they owe you*.
 - **Negative balance** → *you owe them*.
 - **Zero** → *settled up*.
