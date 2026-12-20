@@ -55,8 +55,10 @@ it is never stored on the contact.
 | **debit**  | balance goes **up**   | they owe you more (you lent, you invoiced) |
 | **credit** | balance goes **down** | they paid you back, or you now owe them |
 
-In the **Add transaction** form these are labelled **↑ I paid** (debit, orange)
-and **↓ I got paid** (credit, green).
+Everywhere in the app (contact page buttons, the transaction form, every history
+row and the PDF statement) these are shown as **↑ I paid** (debit, orange) and
+**↓ I got paid** (credit, green). Balances use their own colours: green when they
+owe you, red when you owe them.
 
 - **Positive balance** → *they owe you*.
 - **Negative balance** → *you owe them*.
@@ -78,6 +80,10 @@ amount is labelled with the **currency you choose when you create your account**
 - Home screen: net balance, total owed to you, total you owe, recent activity.
 - Search, filter (people / companies), and sort contacts by name or balance —
   the sort choice is remembered on the device.
+- Responsive layout: bottom navigation on phones; on screens 900px and wider, a
+  sidebar with the contact list and the selected contact side by side.
+- Save buttons show progress and lock until the server answers, so a double tap
+  cannot create duplicate entries; changes appear without reloading all data.
 - **[Export a contact's statement as PDF](#pdf-export).**
 - **[Export to CSV](#csv-export)** — one contact's history, or everything in one
   file, in the exact format the importer reads, so it doubles as a backup.
