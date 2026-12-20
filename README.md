@@ -34,6 +34,7 @@ static files to Cloudflare Workers.
 - [Deploy to Cloudflare](#deploy-to-cloudflare)
 - [Local development](#local-development)
 - [CSV import](#csv-import)
+- [CSV export](#csv-export)
 - [PDF export](#pdf-export)
 - [Data model](#data-model)
 - [Security notes](#security-notes)
@@ -78,6 +79,8 @@ amount is labelled with the **currency you choose when you create your account**
 - Search, filter (people / companies), and sort contacts by name or balance —
   the sort choice is remembered on the device.
 - **[Export a contact's statement as PDF](#pdf-export).**
+- **[Export to CSV](#csv-export)** — one contact's history, or everything in one
+  file, in the exact format the importer reads, so it doubles as a backup.
 - **[Import history from CSV](#csv-import)** — per contact, or a whole migration
   in one file. Strictly validated; a preview/confirm step before anything is
   written.
@@ -307,6 +310,28 @@ the matching header + example rows as a `.csv`.
 
 ---
 
+## CSV export
+
+Two buttons, mirroring the two import entry points:
+
+| Where | Button | File | Header row |
+|---|---|---|---|
+| A contact's page | **⤓ Export CSV** | `tabs-<contact>-<date>.csv` | `date,type,amount,note` |
+| Contacts list    | **⤓ Export full history as CSV** | `tabs-full-history-<date>.csv` | `contact,date,type,amount,note` |
+
+- The file is built in the browser from data already loaded; nothing extra is
+  sent anywhere.
+- Rows are oldest first (grouped by contact in the full file). Amounts are plain
+  numbers with two decimals (`1250.00`), no currency label.
+- Fields with commas, quotes or line breaks are quoted, and the file starts with a
+  BOM, so Excel opens accented names correctly.
+- **Round trip:** an exported file imports back unchanged. The importer's
+  1000-row limit still applies, so split a larger full export before re-importing.
+- Contacts with no transactions, and contact details (type, phone, email, notes),
+  are not exported.
+
+---
+
 ## PDF export
 
 On a contact's page, **⤓ Export PDF** opens a clean one-page statement in a new
@@ -318,7 +343,7 @@ It uses the browser's own print-to-PDF, so there is no library and no file is
 downloaded automatically. If a pop-up blocker stops the new tab, the app tells
 you to allow pop-ups for the site.
 
-There is currently **no CSV export**; see the roadmap.
+For a machine-readable copy, use [CSV export](#csv-export).
 
 ---
 
@@ -375,15 +400,15 @@ Current limitations:
 - One currency per account, chosen at sign-up, with no in-app way to change it
   and no conversion between currencies.
 - Online-only for data — no offline queue; edits fail without a connection.
-- No CSV/JSON **export** (import only).
+- CSV export covers transactions only: contacts with no transactions, and a
+  contact's type, phone, email and notes, are not in the file.
 - No de-duplication on import.
 - No "mark as settled" / archiving; settled contacts stay in the list.
 - Sign-up requires email confirmation as configured in Supabase.
 
 Possible next steps:
 
-- **Export CSV** (per contact and full) — pairs with import and doubles as a
-  backup; small change.
+- Full JSON backup and restore, including contact details.
 - Per-import undo, or tagging imported rows so a batch can be removed.
 - A settings screen to change your account currency after sign-up.
 - Offline write queue that syncs on reconnect.
